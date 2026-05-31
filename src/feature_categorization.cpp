@@ -1,6 +1,7 @@
 #include <Rcpp.h>
 
 #include <algorithm>
+#include <cmath>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -10,18 +11,32 @@
 
 using namespace Rcpp;
 
+// The cell-type-set containers are declared Nullable so that Rcpp's attribute
+// parser can represent their defaults (an empty container) in the generated R
+// wrapper; passing List/CharacterVector literals as defaults cannot be parsed.
 // [[Rcpp::export]]
 std::string categorize_cell_specificity(
     CharacterVector significant_cts, CharacterVector specificity_categories,
     Nullable<NumericVector> lfsr_values = R_NilValue,
     Nullable<CharacterVector> lfsr_names = R_NilValue,
-    List lineage_groups = List::create(), List subgroup_levels = List::create(),
-    CharacterVector bulk_cts = CharacterVector::create(),
-    CharacterVector other_cts = CharacterVector::create(),
+    Nullable<List> lineage_groups = R_NilValue,
+    Nullable<List> subgroup_levels = R_NilValue,
+    Nullable<CharacterVector> bulk_cts = R_NilValue,
+    Nullable<CharacterVector> other_cts = R_NilValue,
     double lfsr_sig_threshold = 0.05, double lfsr_null_threshold = 0.5) {
+  List lineage_groups_ =
+      lineage_groups.isNotNull() ? as<List>(lineage_groups) : List::create();
+  List subgroup_levels_ =
+      subgroup_levels.isNotNull() ? as<List>(subgroup_levels) : List::create();
+  CharacterVector bulk_cts_ = bulk_cts.isNotNull()
+                                  ? as<CharacterVector>(bulk_cts)
+                                  : CharacterVector::create();
+  CharacterVector other_cts_ = other_cts.isNotNull()
+                                   ? as<CharacterVector>(other_cts)
+                                   : CharacterVector::create();
   // Build generalized cell type sets
-  cascade::CellTypeSets ct_sets(lineage_groups, subgroup_levels, bulk_cts,
-                                other_cts);
+  cascade::CellTypeSets ct_sets(lineage_groups_, subgroup_levels_, bulk_cts_,
+                                other_cts_);
 
   // Build LFSR map if provided
   std::unordered_map<std::string, double> lfsr_map;
@@ -54,24 +69,37 @@ std::string categorize_cell_specificity(
       categories);
 }
 
+// See categorize_cell_specificity() for why the container arguments are
+// Nullable (so their empty defaults survive Rcpp's attribute parser).
 // [[Rcpp::export]]
 DataFrame categorize_features_from_acat(
     DataFrame acat_matrix, CharacterVector specificity_categories,
     Nullable<DataFrame> lfsr_lookup = R_NilValue,
     std::string feature_type = "gene",
     Nullable<List> l2_to_l1_mapping = R_NilValue,
-    List lineage_groups = List::create(), List subgroup_levels = List::create(),
-    CharacterVector bulk_cts = CharacterVector::create(),
-    CharacterVector other_cts = CharacterVector::create(),
+    Nullable<List> lineage_groups = R_NilValue,
+    Nullable<List> subgroup_levels = R_NilValue,
+    Nullable<CharacterVector> bulk_cts = R_NilValue,
+    Nullable<CharacterVector> other_cts = R_NilValue,
     double sig_threshold = 0.05, double lfsr_null_threshold = 0.5) {
+  List lineage_groups_ =
+      lineage_groups.isNotNull() ? as<List>(lineage_groups) : List::create();
+  List subgroup_levels_ =
+      subgroup_levels.isNotNull() ? as<List>(subgroup_levels) : List::create();
+  CharacterVector bulk_cts_ = bulk_cts.isNotNull()
+                                  ? as<CharacterVector>(bulk_cts)
+                                  : CharacterVector::create();
+  CharacterVector other_cts_ = other_cts.isNotNull()
+                                   ? as<CharacterVector>(other_cts)
+                                   : CharacterVector::create();
   // Extract feature IDs
   CharacterVector feature_ids = acat_matrix["feature_id"];
   int n_features = feature_ids.size();
 
   // Build bulk set for column filtering
   std::unordered_set<std::string> bulk_set;
-  for (int i = 0; i < bulk_cts.size(); i++) {
-    bulk_set.insert(as<std::string>(bulk_cts[i]));
+  for (int i = 0; i < bulk_cts_.size(); i++) {
+    bulk_set.insert(as<std::string>(bulk_cts_[i]));
   }
 
   // Get cell type columns (exclude feature_id and bulk columns)
@@ -111,8 +139,8 @@ DataFrame categorize_features_from_acat(
   }
 
   // Build generalized cell type sets
-  cascade::CellTypeSets ct_sets(lineage_groups, subgroup_levels, bulk_cts,
-                                other_cts);
+  cascade::CellTypeSets ct_sets(lineage_groups_, subgroup_levels_, bulk_cts_,
+                                other_cts_);
 
   // Convert specificity categories to vector
   std::vector<std::string> categories =
@@ -277,15 +305,28 @@ DataFrame categorize_features_from_acat(
       Named("n_tested_cts") = n_tested_cts);
 }
 
+// See categorize_cell_specificity() for why the container arguments are
+// Nullable (so their empty defaults survive Rcpp's attribute parser).
 // [[Rcpp::export]]
 CharacterVector categorize_variants_bulk_cpp(
     DataFrame variant_results, CharacterVector specificity_categories,
     Nullable<DataFrame> lfsr_lookup_results = R_NilValue,
     Nullable<List> l2_to_l1_mapping = R_NilValue,
-    List lineage_groups = List::create(), List subgroup_levels = List::create(),
-    CharacterVector bulk_cts = CharacterVector::create(),
-    CharacterVector other_cts = CharacterVector::create(),
+    Nullable<List> lineage_groups = R_NilValue,
+    Nullable<List> subgroup_levels = R_NilValue,
+    Nullable<CharacterVector> bulk_cts = R_NilValue,
+    Nullable<CharacterVector> other_cts = R_NilValue,
     double lfsr_sig_threshold = 0.05, double lfsr_null_threshold = 0.5) {
+  List lineage_groups_ =
+      lineage_groups.isNotNull() ? as<List>(lineage_groups) : List::create();
+  List subgroup_levels_ =
+      subgroup_levels.isNotNull() ? as<List>(subgroup_levels) : List::create();
+  CharacterVector bulk_cts_ = bulk_cts.isNotNull()
+                                  ? as<CharacterVector>(bulk_cts)
+                                  : CharacterVector::create();
+  CharacterVector other_cts_ = other_cts.isNotNull()
+                                   ? as<CharacterVector>(other_cts)
+                                   : CharacterVector::create();
   // Extract columns from variant results
   CharacterVector variant_ids = variant_results["variant_id"];
   IntegerVector n_affected = variant_results["n_affected_cell_types"];
@@ -306,8 +347,8 @@ CharacterVector categorize_variants_bulk_cpp(
       cascade::build_l2_to_l1_mapping(l2_to_l1_mapping);
 
   // Build generalized cell type sets
-  cascade::CellTypeSets ct_sets(lineage_groups, subgroup_levels, bulk_cts,
-                                other_cts);
+  cascade::CellTypeSets ct_sets(lineage_groups_, subgroup_levels_, bulk_cts_,
+                                other_cts_);
 
   // Convert specificity categories to vector
   std::vector<std::string> categories =

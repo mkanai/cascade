@@ -21,16 +21,9 @@ init_cache <- function(config) {
     stop("Config must be a list object in init_cache, not ", class(config))
   }
 
-  # Try to access cache safely
-  cache_config <- tryCatch(
-    {
-      config$cache
-    },
-    error = function(e) {
-      cli::cli_alert_danger("Error accessing config$cache: {e$message}")
-      stop("$ operator is invalid for atomic vectors")
-    }
-  )
+  # config is guaranteed to be a list (validated above), so `$` cannot error
+  # here; it returns NULL when no cache entry is present.
+  cache_config <- config$cache
 
   # Check if cache is enabled
   if (is.null(cache_config) ||
@@ -219,65 +212,4 @@ cached_readRDS <- function(file_path, cache = NULL) {
 
   # No qs2: just read directly (RDS -> RDS cache would be pointless)
   return(readRDS(file_path))
-}
-
-#' Clear CASCADE Cache
-#'
-#' Remove all cached data for a configuration
-#'
-#' @param config Configuration list
-cascade_cache_clear <- function(config) {
-  cache_dir <- file.path(config$output_dir, ".cascade_cache")
-
-  if (dir.exists(cache_dir)) {
-    clear_cache_internal(cache_dir)
-    cli::cli_alert_success("Cache cleared")
-  } else {
-    cli::cli_alert_info("No cache found")
-  }
-}
-
-#' Get CASCADE Cache Information
-#'
-#' Display cache statistics and information
-#'
-#' @param config Configuration list
-cascade_cache_info <- function(config) {
-  cache_dir <- file.path(config$output_dir, ".cascade_cache")
-
-  if (!dir.exists(cache_dir)) {
-    cli::cli_alert_info("No cache found")
-    return(invisible(NULL))
-  }
-
-  cli::cli_h2("CASCADE Cache Information")
-  cli::cli_alert_info("Location: {.path {cache_dir}}")
-
-  # Count cache files
-  cache_files <- list.files(cache_dir, recursive = TRUE)
-  cache_files <- cache_files[!grepl("\\.config_hash$", cache_files)]
-
-  if (length(cache_files) > 0) {
-    # Calculate total size
-    sizes <- file.info(file.path(cache_dir, cache_files))$size
-    total_size <- sum(sizes, na.rm = TRUE)
-
-    cli::cli_alert_info("Entries: {.val {length(cache_files)}}")
-    cli::cli_alert_info("Total size: {.val {format(total_size, units = 'auto', standard = 'SI')}}")
-  } else {
-    cli::cli_alert_info("Cache is empty")
-  }
-
-  # Check config hash
-  hash_file <- file.path(cache_dir, ".config_hash")
-  if (file.exists(hash_file)) {
-    config_hash <- readLines(hash_file, n = 1, warn = FALSE)
-    cli::cli_alert_info("Config hash: {substr(config_hash, 1, 8)}...")
-  }
-
-  return(invisible(list(
-    location = cache_dir,
-    entries = length(cache_files),
-    size = if (length(cache_files) > 0) total_size else 0
-  )))
 }

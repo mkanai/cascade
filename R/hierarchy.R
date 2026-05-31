@@ -288,32 +288,6 @@ hierarchy_to_cpp_params <- function(hierarchy) {
   )
 }
 
-#' Get Lineage Column Names
-#'
-#' Returns full column names for lineage groups from a hierarchy.
-#' @param hierarchy A CellTypeHierarchy object
-#' @return List of character vectors (one per lineage)
-#' @keywords internal
-get_lineage_columns <- function(hierarchy) {
-  lapply(hierarchy$lineages, function(types) {
-    hierarchy$l1_columns[types]
-  })
-}
-
-#' Get Subgroup Level Column Names
-#'
-#' Returns full column names for each subgroup level.
-#' @param hierarchy A CellTypeHierarchy object
-#' @return List of lists of character vectors
-#' @keywords internal
-get_subgroup_level_columns <- function(hierarchy) {
-  lapply(hierarchy$subgroups, function(level) {
-    lapply(level, function(types) {
-      hierarchy$l1_columns[types]
-    })
-  })
-}
-
 #' Get Mapping to L1 with Full Column Names
 #'
 #' Returns the mapping_to_l1 with full column name keys and values.

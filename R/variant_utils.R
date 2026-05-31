@@ -113,10 +113,10 @@ create_qtl_lists_from_matrices <- function(dt, n_variants, cell_types, variant_i
   }
 
   # Fill remaining NULL positions with empty character vectors
-  null_indices <- which(sapply(caqtl_peaks_list, is.null))
+  null_indices <- which(vapply(caqtl_peaks_list, is.null, logical(1)))
   caqtl_peaks_list[null_indices] <- list(character(0))
 
-  null_indices <- which(sapply(eqtl_genes_list, is.null))
+  null_indices <- which(vapply(eqtl_genes_list, is.null, logical(1)))
   eqtl_genes_list[null_indices] <- list(character(0))
 
   # Set dimensions for compatibility
@@ -141,7 +141,7 @@ process_peak_overlaps <- function(variant_peak_overlaps, variant_ids) {
     # Use match for vectorized lookup - directly index by variant IDs
     peak_overlaps_ordered <- variant_peak_overlaps[variant_ids]
     # Replace NA/NULL with NULL explicitly for consistency
-    peak_overlaps_ordered[sapply(peak_overlaps_ordered, is.null)] <- list(NULL)
+    peak_overlaps_ordered[vapply(peak_overlaps_ordered, is.null, logical(1))] <- list(NULL)
   } else {
     peak_overlaps_ordered <- vector("list", length(variant_ids))
   }

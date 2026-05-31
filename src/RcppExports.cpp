@@ -11,7 +11,7 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
 // categorize_cell_specificity
-std::string categorize_cell_specificity(CharacterVector significant_cts, CharacterVector specificity_categories, Nullable<NumericVector> lfsr_values, Nullable<CharacterVector> lfsr_names, List lineage_groups, List subgroup_levels, CharacterVector bulk_cts, CharacterVector other_cts, double lfsr_sig_threshold, double lfsr_null_threshold);
+std::string categorize_cell_specificity(CharacterVector significant_cts, CharacterVector specificity_categories, Nullable<NumericVector> lfsr_values, Nullable<CharacterVector> lfsr_names, Nullable<List> lineage_groups, Nullable<List> subgroup_levels, Nullable<CharacterVector> bulk_cts, Nullable<CharacterVector> other_cts, double lfsr_sig_threshold, double lfsr_null_threshold);
 RcppExport SEXP _cascade_categorize_cell_specificity(SEXP significant_ctsSEXP, SEXP specificity_categoriesSEXP, SEXP lfsr_valuesSEXP, SEXP lfsr_namesSEXP, SEXP lineage_groupsSEXP, SEXP subgroup_levelsSEXP, SEXP bulk_ctsSEXP, SEXP other_ctsSEXP, SEXP lfsr_sig_thresholdSEXP, SEXP lfsr_null_thresholdSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
@@ -20,10 +20,10 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< CharacterVector >::type specificity_categories(specificity_categoriesSEXP);
     Rcpp::traits::input_parameter< Nullable<NumericVector> >::type lfsr_values(lfsr_valuesSEXP);
     Rcpp::traits::input_parameter< Nullable<CharacterVector> >::type lfsr_names(lfsr_namesSEXP);
-    Rcpp::traits::input_parameter< List >::type lineage_groups(lineage_groupsSEXP);
-    Rcpp::traits::input_parameter< List >::type subgroup_levels(subgroup_levelsSEXP);
-    Rcpp::traits::input_parameter< CharacterVector >::type bulk_cts(bulk_ctsSEXP);
-    Rcpp::traits::input_parameter< CharacterVector >::type other_cts(other_ctsSEXP);
+    Rcpp::traits::input_parameter< Nullable<List> >::type lineage_groups(lineage_groupsSEXP);
+    Rcpp::traits::input_parameter< Nullable<List> >::type subgroup_levels(subgroup_levelsSEXP);
+    Rcpp::traits::input_parameter< Nullable<CharacterVector> >::type bulk_cts(bulk_ctsSEXP);
+    Rcpp::traits::input_parameter< Nullable<CharacterVector> >::type other_cts(other_ctsSEXP);
     Rcpp::traits::input_parameter< double >::type lfsr_sig_threshold(lfsr_sig_thresholdSEXP);
     Rcpp::traits::input_parameter< double >::type lfsr_null_threshold(lfsr_null_thresholdSEXP);
     rcpp_result_gen = Rcpp::wrap(categorize_cell_specificity(significant_cts, specificity_categories, lfsr_values, lfsr_names, lineage_groups, subgroup_levels, bulk_cts, other_cts, lfsr_sig_threshold, lfsr_null_threshold));
@@ -31,7 +31,7 @@ BEGIN_RCPP
 END_RCPP
 }
 // categorize_features_from_acat
-DataFrame categorize_features_from_acat(DataFrame acat_matrix, CharacterVector specificity_categories, Nullable<DataFrame> lfsr_lookup, std::string feature_type, Nullable<List> l2_to_l1_mapping, List lineage_groups, List subgroup_levels, CharacterVector bulk_cts, CharacterVector other_cts, double sig_threshold, double lfsr_null_threshold);
+DataFrame categorize_features_from_acat(DataFrame acat_matrix, CharacterVector specificity_categories, Nullable<DataFrame> lfsr_lookup, std::string feature_type, Nullable<List> l2_to_l1_mapping, Nullable<List> lineage_groups, Nullable<List> subgroup_levels, Nullable<CharacterVector> bulk_cts, Nullable<CharacterVector> other_cts, double sig_threshold, double lfsr_null_threshold);
 RcppExport SEXP _cascade_categorize_features_from_acat(SEXP acat_matrixSEXP, SEXP specificity_categoriesSEXP, SEXP lfsr_lookupSEXP, SEXP feature_typeSEXP, SEXP l2_to_l1_mappingSEXP, SEXP lineage_groupsSEXP, SEXP subgroup_levelsSEXP, SEXP bulk_ctsSEXP, SEXP other_ctsSEXP, SEXP sig_thresholdSEXP, SEXP lfsr_null_thresholdSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
@@ -41,10 +41,10 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< Nullable<DataFrame> >::type lfsr_lookup(lfsr_lookupSEXP);
     Rcpp::traits::input_parameter< std::string >::type feature_type(feature_typeSEXP);
     Rcpp::traits::input_parameter< Nullable<List> >::type l2_to_l1_mapping(l2_to_l1_mappingSEXP);
-    Rcpp::traits::input_parameter< List >::type lineage_groups(lineage_groupsSEXP);
-    Rcpp::traits::input_parameter< List >::type subgroup_levels(subgroup_levelsSEXP);
-    Rcpp::traits::input_parameter< CharacterVector >::type bulk_cts(bulk_ctsSEXP);
-    Rcpp::traits::input_parameter< CharacterVector >::type other_cts(other_ctsSEXP);
+    Rcpp::traits::input_parameter< Nullable<List> >::type lineage_groups(lineage_groupsSEXP);
+    Rcpp::traits::input_parameter< Nullable<List> >::type subgroup_levels(subgroup_levelsSEXP);
+    Rcpp::traits::input_parameter< Nullable<CharacterVector> >::type bulk_cts(bulk_ctsSEXP);
+    Rcpp::traits::input_parameter< Nullable<CharacterVector> >::type other_cts(other_ctsSEXP);
     Rcpp::traits::input_parameter< double >::type sig_threshold(sig_thresholdSEXP);
     Rcpp::traits::input_parameter< double >::type lfsr_null_threshold(lfsr_null_thresholdSEXP);
     rcpp_result_gen = Rcpp::wrap(categorize_features_from_acat(acat_matrix, specificity_categories, lfsr_lookup, feature_type, l2_to_l1_mapping, lineage_groups, subgroup_levels, bulk_cts, other_cts, sig_threshold, lfsr_null_threshold));
@@ -52,7 +52,7 @@ BEGIN_RCPP
 END_RCPP
 }
 // categorize_variants_bulk_cpp
-CharacterVector categorize_variants_bulk_cpp(DataFrame variant_results, CharacterVector specificity_categories, Nullable<DataFrame> lfsr_lookup_results, Nullable<List> l2_to_l1_mapping, List lineage_groups, List subgroup_levels, CharacterVector bulk_cts, CharacterVector other_cts, double lfsr_sig_threshold, double lfsr_null_threshold);
+CharacterVector categorize_variants_bulk_cpp(DataFrame variant_results, CharacterVector specificity_categories, Nullable<DataFrame> lfsr_lookup_results, Nullable<List> l2_to_l1_mapping, Nullable<List> lineage_groups, Nullable<List> subgroup_levels, Nullable<CharacterVector> bulk_cts, Nullable<CharacterVector> other_cts, double lfsr_sig_threshold, double lfsr_null_threshold);
 RcppExport SEXP _cascade_categorize_variants_bulk_cpp(SEXP variant_resultsSEXP, SEXP specificity_categoriesSEXP, SEXP lfsr_lookup_resultsSEXP, SEXP l2_to_l1_mappingSEXP, SEXP lineage_groupsSEXP, SEXP subgroup_levelsSEXP, SEXP bulk_ctsSEXP, SEXP other_ctsSEXP, SEXP lfsr_sig_thresholdSEXP, SEXP lfsr_null_thresholdSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
@@ -61,10 +61,10 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< CharacterVector >::type specificity_categories(specificity_categoriesSEXP);
     Rcpp::traits::input_parameter< Nullable<DataFrame> >::type lfsr_lookup_results(lfsr_lookup_resultsSEXP);
     Rcpp::traits::input_parameter< Nullable<List> >::type l2_to_l1_mapping(l2_to_l1_mappingSEXP);
-    Rcpp::traits::input_parameter< List >::type lineage_groups(lineage_groupsSEXP);
-    Rcpp::traits::input_parameter< List >::type subgroup_levels(subgroup_levelsSEXP);
-    Rcpp::traits::input_parameter< CharacterVector >::type bulk_cts(bulk_ctsSEXP);
-    Rcpp::traits::input_parameter< CharacterVector >::type other_cts(other_ctsSEXP);
+    Rcpp::traits::input_parameter< Nullable<List> >::type lineage_groups(lineage_groupsSEXP);
+    Rcpp::traits::input_parameter< Nullable<List> >::type subgroup_levels(subgroup_levelsSEXP);
+    Rcpp::traits::input_parameter< Nullable<CharacterVector> >::type bulk_cts(bulk_ctsSEXP);
+    Rcpp::traits::input_parameter< Nullable<CharacterVector> >::type other_cts(other_ctsSEXP);
     Rcpp::traits::input_parameter< double >::type lfsr_sig_threshold(lfsr_sig_thresholdSEXP);
     Rcpp::traits::input_parameter< double >::type lfsr_null_threshold(lfsr_null_thresholdSEXP);
     rcpp_result_gen = Rcpp::wrap(categorize_variants_bulk_cpp(variant_results, specificity_categories, lfsr_lookup_results, l2_to_l1_mapping, lineage_groups, subgroup_levels, bulk_cts, other_cts, lfsr_sig_threshold, lfsr_null_threshold));
