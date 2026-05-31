@@ -22,7 +22,7 @@ process_celltype_variants <- function(cell_types, matrices, all_peak_gene_links,
   )
 
   # Pre-compute constant arguments
-  pattern_to_mechanism <- sapply(QTL_PATTERNS, function(p) p$mechanism)
+  pattern_to_mechanism <- vapply(QTL_PATTERNS, function(p) p$mechanism, numeric(1))
 
   # Process each cell type - use parallel if available and beneficial
   n_cores <- getOption("mc.cores", 1L)
@@ -53,18 +53,28 @@ process_celltype_variants <- function(cell_types, matrices, all_peak_gene_links,
   }
 
   if (use_parallel) {
-    # Parallel processing: mclapply uses fork(), so shared data is copy-on-write
+    # Parallel processing: mclapply uses fork(), so shared data is copy-on-write.
+    # mc.preschedule = FALSE gives each cell type its own fork, so a single
+    # worker crash (segfault/OOM) loses only that job rather than a whole
+    # prescheduled chunk of cell types.
     cli::cli_alert_info("Using parallel processing for Stage 1 ({n_cores} cores)")
     result_list <- parallel::mclapply(
       seq_along(cell_types),
       process_one_ct,
-      mc.cores = min(n_cores, length(cell_types))
+      mc.cores = min(n_cores, length(cell_types)),
+      mc.preschedule = FALSE
     )
-    # Check for errors from mclapply
-    errors <- vapply(result_list, inherits, logical(1), "try-error")
-    if (any(errors)) {
-      cli::cli_alert_warning("Parallel processing failed for {sum(errors)} cell type(s), falling back to sequential")
-      for (i in which(errors)) {
+    # A failed worker yields a try-error object; a crashed worker yields NULL.
+    # Treat both as failures and re-run them sequentially in the parent so the
+    # real error surfaces instead of a silently dropped cell type.
+    failed <- vapply(
+      result_list,
+      function(x) inherits(x, "try-error") || is.null(x),
+      logical(1)
+    )
+    if (any(failed)) {
+      cli::cli_alert_warning("Parallel processing failed for {sum(failed)} cell type(s), falling back to sequential")
+      for (i in which(failed)) {
         result_list[[i]] <- process_one_ct(i)
       }
     }
@@ -114,15 +124,3 @@ filter_peak_gene_links_for_celltype <- function(all_peak_gene_links, target_cell
   }
   return(ct_peak_gene_links)
 }
-
-#' Categorize Variants Using Table Format
-#'
-#' Performs variant categorization using a clean variant × cell_type table
-#' with proper two-stage analysis: per-cell-type pattern detection followed
-#' by cross-cell-type aggregation
-#'
-#' @param variant_data Variant data from load_variant_data() (must include peak_gene_links)
-#' @param lfsr_results LFSR results from load_lfsr_results()
-#' @param output_dir Optional directory to save per-cell-type results
-#' @return DataFrame with cross-cell-type categorization results
-#' @export

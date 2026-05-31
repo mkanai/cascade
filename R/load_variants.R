@@ -82,7 +82,6 @@ load_variant_data <- function(config, chromosomes = NULL,
   # Use parallel processing to load data for each chromosome
   if (num_cores > 1 && requireNamespace("parallel", quietly = TRUE)) {
     cli::cli_alert_info("Using parallel processing")
-    options(mc.cores = num_cores)
 
     chr_results <- parallel::mclapply(chromosomes, function(chr) {
       files <- setup_chr_files(chr)

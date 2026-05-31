@@ -278,7 +278,7 @@ process_susie_data_vectorized <- function(susie_data, column_mapping = NULL) {
   names(gene_results) <- names(gene_list)
 
   # Remove NULL entries
-  gene_results <- gene_results[!sapply(gene_results, is.null)]
+  gene_results <- gene_results[!vapply(gene_results, is.null, logical(1))]
 
   return(gene_results)
 }

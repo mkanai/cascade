@@ -313,7 +313,7 @@ run_cascade <- function(config, output_dir = "results") {
     }
 
     # Flatten any list columns to character strings before writing
-    list_cols <- names(gene_top_variants)[sapply(gene_top_variants, is.list)]
+    list_cols <- names(gene_top_variants)[vapply(gene_top_variants, is.list, logical(1))]
     if (length(list_cols) > 0) {
       for (lc in list_cols) {
         data.table::set(gene_top_variants,
@@ -419,7 +419,7 @@ run_cascade <- function(config, output_dir = "results") {
     }
 
     # Flatten any list columns to character strings before writing
-    list_cols <- names(peak_top_variants)[sapply(peak_top_variants, is.list)]
+    list_cols <- names(peak_top_variants)[vapply(peak_top_variants, is.list, logical(1))]
     if (length(list_cols) > 0) {
       for (lc in list_cols) {
         data.table::set(peak_top_variants,

@@ -102,14 +102,11 @@ add_variant_analysis <- function(results, susie_results, data_type, lfsr_results
   data.table::setkey(variant_feature_specificity, variant_id, feature_id, feature_type)
 
   n_features <- nrow(results)
-  feature_col <- if (data_type == "gene") "gene" else "peak"
 
   # Initialize new columns
   results$variant_heterogeneity <- rep(NA, n_features)
   results$variant_heterogeneity_pattern <- rep(NA, n_features)
   results$n_variants <- rep(0, n_features)
-  results$cs_cts <- rep("", n_features)
-  results$n_cs_cts <- rep(0, n_features)
 
   # Get feature ID column name
   feature_col <- names(results)[1]
@@ -502,7 +499,7 @@ add_variant_analysis <- function(results, susie_results, data_type, lfsr_results
       })
 
       # Combine all features for this cell type
-      ct_data <- data.table::rbindlist(ct_data_list[!sapply(ct_data_list, is.null)])
+      ct_data <- data.table::rbindlist(ct_data_list[!vapply(ct_data_list, is.null, logical(1))])
 
       if (nrow(ct_data) > 0) {
         variant_details_list[[length(variant_details_list) + 1]] <- ct_data
