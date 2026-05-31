@@ -8,53 +8,21 @@
 #include <vector>
 using namespace Rcpp;
 
-// Helper function to extract character vector from 2D list array
-CharacterVector getArrayElement(RObject arr, int row, int col) {
-  if (arr.isNULL()) return CharacterVector();
-
-  try {
-    // R stores matrices column-wise, so the linear index is: row + col * nrow
-    IntegerVector dims = arr.attr("dim");
-    if (dims.size() != 2) return CharacterVector();
-
-    int nrow = dims[0];
-    int idx = row + col * nrow;
-
-    // Access the underlying list
-    List arr_list = as<List>(arr);
-    if (idx >= arr_list.size()) return CharacterVector();
-
-    SEXP elem = arr_list[idx];
-    if (Rf_isNull(elem)) return CharacterVector();
-    if (TYPEOF(elem) != STRSXP) return CharacterVector();
-
-    return as<CharacterVector>(elem);
-  } catch (...) {
-    return CharacterVector();
-  }
-}
-
+// Note: qtl_mechanism_categories, pattern_to_mechanism, caqtl_status_values,
+// and eqtl_status_values are always supplied by the R wrapper
+// (see R/variant_stage1_qtl_patterns.R), so they carry no C++ default values.
+// Defaults are deliberately omitted: Rcpp's attribute parser cannot represent
+// these container literals, and a >20-element create() default fails to compile
+// on older Rcpp versions.
 // [[Rcpp::export]]
-List detect_variant_qtl_patterns(
-    CharacterVector variant_ids, List variant_matrix_data,
-    DataFrame peak_gene_links, CharacterVector cell_types, int ct_idx,
-    CharacterVector qtl_mechanism_categories = CharacterVector::create(
-        "Local Cascade", "Positional Cascade", "Distal Cascade",
-        "caQTL + eQTL (No Link)", "Only caQTL (With Link)",
-        "Only caQTL (No Link)", "Only eQTL", "No molQTL"),
-    IntegerVector pattern_to_mechanism = IntegerVector::create(
-        1, 2, 2, 2, 3, 4, 4, 4, 4, 4,  // Patterns 1-10
-        4, 4, 5, 5, 5, 5, 6, 6, 6, 7,  // Patterns 11-20
-        7, 7, 8, 8, 8                  // Patterns 21-25
-        ),
-    List caqtl_status_values =
-        List::create(Named("OVERLAPPING") = "For overlapping peak",
-                     Named("NON_OVERLAPPING") = "For non-overlapping peak",
-                     Named("NO_CAQTL") = "No detected caQTL"),
-    List eqtl_status_values = List::create(
-        Named("LINKED") = "For linked gene",
-        Named("NON_LINKED") = "For non-linked gene", Named("EQTL") = "eQTL",
-        Named("NO_EQTL") = "No detected eQTL")) {
+List detect_variant_qtl_patterns(CharacterVector variant_ids,
+                                 List variant_matrix_data,
+                                 DataFrame peak_gene_links,
+                                 CharacterVector cell_types, int ct_idx,
+                                 CharacterVector qtl_mechanism_categories,
+                                 IntegerVector pattern_to_mechanism,
+                                 List caqtl_status_values,
+                                 List eqtl_status_values) {
   int n_variants = variant_ids.size();
 
   // Extract matrices and lists
@@ -217,8 +185,12 @@ List detect_variant_qtl_patterns(
               }
             }
           }
-        } catch (...) {
-          // If extraction fails, leave caqtl_peaks empty
+        } catch (const std::exception& e) {
+          // Malformed caqtl_peaks_list entry: surface it as a warning rather
+          // than silently leaving caqtl_peaks empty.
+          Rcpp::warning(
+              "detect_variant_qtl_patterns: failed to extract caQTL peaks (%s)",
+              e.what());
         }
       }
 
@@ -257,12 +229,10 @@ List detect_variant_qtl_patterns(
           }
         }
 
-        // If we still have no peaks but has_caqtl is true, use fallback
-        if (overlapping_affected_peaks.empty() &&
-            nonoverlapping_affected_peaks.empty() && caqtl_peaks.size() == 0) {
-          has_caqtl_nonoverlapping = true;
-          nonoverlapping_affected_peaks.push_back("distal_peak");
-        }
+        // No empty-peak fallback is needed here: with caqtl_peaks.size() > 0
+        // (loop guard above), the loop assigns every peak to exactly one of the
+        // overlapping/non-overlapping vectors, so at least one is always
+        // populated. The empty case is handled by the else branch below.
       } else {
         // No overlap but has caQTL - all peaks are non-overlapping
         has_caqtl_nonoverlapping = true;
@@ -300,8 +270,12 @@ List detect_variant_qtl_patterns(
             eqtl_genes_for_variant.push_back(as<std::string>(genes[j]));
           }
         }
-      } catch (...) {
-        // If extraction fails, continue with empty eqtl_genes
+      } catch (const std::exception& e) {
+        // Malformed eqtl_genes_list entry: surface it as a warning rather than
+        // silently continuing with empty eqtl_genes.
+        Rcpp::warning(
+            "detect_variant_qtl_patterns: failed to extract eQTL genes (%s)",
+            e.what());
       }
     }
 
@@ -701,13 +675,14 @@ List detect_variant_qtl_patterns(
           mechanism_idx < qtl_mechanism_categories.size()) {
         qtl_categories[i] = qtl_mechanism_categories[mechanism_idx];
       } else {
+        // Fallback: last category (the "no molQTL" / "no detected QTL" bucket)
         qtl_categories[i] =
-            qtl_mechanism_categories[7];  // Fallback: "No molQTL" (0-based
-                                          // index 7 = 8th entry)
+            qtl_mechanism_categories[qtl_mechanism_categories.size() - 1];
       }
     } else {
+      // Default: last category (the "no molQTL" / "no detected QTL" bucket)
       qtl_categories[i] =
-          qtl_mechanism_categories[7];  // Default: "No Detected QTL"
+          qtl_mechanism_categories[qtl_mechanism_categories.size() - 1];
     }
   }
 

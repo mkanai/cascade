@@ -27,7 +27,7 @@ jobs:
         shell: Rscript {0}
 
       - name: Style R code
-        run: styler::style_pkg()
+        run: styler::style_pkg(exclude_files = "R/RcppExports.R")
         shell: Rscript {0}
 
       - name: Style C++ code
