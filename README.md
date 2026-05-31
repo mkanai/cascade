@@ -20,9 +20,9 @@ remotes::install_github("mkanai/cascade")
 
 ### Dependencies
 
-**Required:** `cli`, `data.table (>= 1.12.0)`, `digest`, `jsonlite`, `memoise`, `parallel`, `qs2`, `R.utils`, `Rcpp`
+**Required:** `cli`, `data.table (>= 1.12.0)`, `digest`, `GenomicRanges`, `IRanges`, `jsonlite`, `memoise`, `parallel`, `qs2`, `R.utils`, `Rcpp`, `S4Vectors`
 
-**Suggested:** `GenomicRanges`, `IRanges`, `S4Vectors` (peak-overlap detection); `argparse` (CLI script); `knitr`, `rmarkdown` (vignettes); `testthat` (tests)
+**Suggested:** `argparse` (CLI script); `knitr`, `rmarkdown` (vignettes); `testthat` (tests)
 
 ## Quick Start
 
