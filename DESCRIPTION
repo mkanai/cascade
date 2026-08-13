@@ -17,7 +17,7 @@ BugReports: https://github.com/mkanai/cascade/issues
 OS_type: unix
 SystemRequirements: C++11
 Encoding: UTF-8
-Depends: R (>= 3.5.0)
+Depends: R (>= 4.4)
 Imports:
     cli,
     data.table (>= 1.12.0),

@@ -1,6 +1,6 @@
 # CASCADE
 
-[![R >= 3.5.0](https://img.shields.io/badge/R-%3E%3D%203.5.0-blue)](https://cran.r-project.org/)
+[![R >= 4.4](https://img.shields.io/badge/R-%3E%3D%204.4-blue)](https://cran.r-project.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 **C**omprehensive **A**nalysis **S**uite for **C**ell-type specificity and **A**ccessibility-**D**riven QTL **E**ffects
@@ -14,7 +14,28 @@ CASCADE (Comprehensive Analysis Suite for Cell-type specificity and Accessibilit
 
 ## Installation
 
+CASCADE requires R 4.4 or newer.
+
+### With pak (recommended)
+
+[pak](https://pak.r-lib.org/) resolves the Bioconductor dependencies automatically:
+
 ```r
+# install.packages("pak")
+pak::pkg_install("mkanai/cascade")
+```
+
+### With remotes
+
+`remotes` does not install Bioconductor dependencies, so install those first:
+
+```r
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+  install.packages("BiocManager")
+}
+BiocManager::install(c("BiocGenerics", "S4Vectors", "IRanges", "GenomicRanges"))
+
+# install.packages("remotes")
 remotes::install_github("mkanai/cascade")
 ```
 
