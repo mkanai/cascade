@@ -10,5 +10,12 @@
     }
   ],
   "license": "mit",
-  "access_right": "open"
+  "access_right": "open",
+  "related_identifiers": [
+    {
+      "identifier": "10.1101/2025.11.25.25340489",
+      "relation": "isDescribedBy",
+      "scheme": "doi"
+    }
+  ]
 }

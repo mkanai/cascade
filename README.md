@@ -2,6 +2,7 @@
 
 [![R >= 4.4](https://img.shields.io/badge/R-%3E%3D%204.4-blue)](https://cran.r-project.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21925417.svg)](https://doi.org/10.5281/zenodo.21925417)
 
 **C**omprehensive **A**nalysis **S**uite for **C**ell-type specificity and **A**ccessibility-**D**riven QTL **E**ffects
 
