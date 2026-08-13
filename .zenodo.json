@@ -1,0 +1,14 @@
+{
+  "upload_type": "software",
+  "title": "cascade: Comprehensive Analysis Suite for Cell-type specificity and Accessibility-Driven QTL Effects",
+  "description": "An R package for characterizing cell type specificity and regulatory mechanisms of molecular QTLs from multiome analyses.",
+  "creators": [
+    {
+      "name": "Kanai, Masahiro",
+      "orcid": "0000-0001-5165-4408",
+      "affiliation": "Massachusetts General Hospital & Broad Institute of MIT and Harvard"
+    }
+  ],
+  "license": "mit",
+  "access_right": "open"
+}
