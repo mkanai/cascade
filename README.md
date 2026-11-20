@@ -154,7 +154,7 @@ See [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md) §8 for the full column sch
 
 ## Citation
 
-Kanai, M. et al. [Population-scale immune multiome atlas reveals regulatory disease mechanisms](https://doi.org/10.1038/s41586-026-11078-2). Nature 659, 729–743 (2026)
+Kanai, M. et al. [Population-scale immune multiome atlas reveals regulatory disease mechanisms](https://doi.org/10.1038/s41586-026-11078-2). _Nature_ **659**, 729–743 (2026)
 
 ## License
 
